@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MH Interior Design"
+version = "1.0.0"
+id = "artifacts/mh-interior"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21732
+
+[services.development]
+run = "pnpm --filter @workspace/mh-interior run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mh-interior", "run", "build" ]
+publicDir = "artifacts/mh-interior/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21732"
+BASE_PATH = "/"

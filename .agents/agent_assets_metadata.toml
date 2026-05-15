@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "bVkV1HG-S3KpjnZtJwQZk"
+uri = "file://artifacts/mh-interior/public/portfolio/living-1.png"
+type = "image"
+title = "Luxury living room interior"
+
+[[generated]]
+id = "dT8M24Dw77Wav7NwZEV7_"
+uri = "file://artifacts/mh-interior/public/portfolio/bedroom-1.png"
+type = "image"
+title = "Luxury bedroom interior"
+
+[[generated]]
+id = "1ZpW8TyOs08A9NlDlFzTg"
+uri = "file://artifacts/mh-interior/public/portfolio/kitchen-1.png"
+type = "image"
+title = "Luxury kitchen interior"
+
+[[generated]]
+id = "VzMPnAGeQfj6GNN1HIRK2"
+uri = "file://artifacts/mh-interior/public/portfolio/office-1.png"
+type = "image"
+title = "Luxury office interior"
+
+[[generated]]
+id = "HLqLlxXjsIFeL1-lNnQv3"
+uri = "file://artifacts/mh-interior/public/portfolio/villa-1.png"
+type = "image"
+title = "Luxury villa interior"
+
+[[generated]]
+id = "LdidHZfoocQjRFcSsasNc"
+uri = "file://artifacts/mh-interior/public/portfolio/commercial-1.png"
+type = "image"
+title = "Luxury commercial interior"
+
+[[generated]]
+id = "4ukCCmPfDKyD4m2lcOj1l"
+uri = "file://artifacts/mh-interior/public/portfolio/living-2.png"
+type = "image"
+title = "Luxury living room portrait"
+
+[[generated]]
+id = "yRxVOrXGWjlGdoV7AQjFQ"
+uri = "file://artifacts/mh-interior/public/portfolio/bedroom-2.png"
+type = "image"
+title = "Luxury bedroom portrait"
+
+[[generated]]
+id = "73DAvlRSZamx5iDH4VMyD"
+uri = "file://artifacts/mh-interior/public/portfolio/kitchen-2.png"
+type = "image"
+title = "Luxury kitchen landscape"
+
+[[generated]]
+id = "mqGW5Ri2xQ3L3-_2JbQSZ"
+uri = "file://artifacts/mh-interior/public/hero-bg.png"
+type = "image"
+title = "Hero background image"
