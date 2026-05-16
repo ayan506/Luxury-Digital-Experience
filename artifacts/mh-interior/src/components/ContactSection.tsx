@@ -1,12 +1,49 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useSubmitContact } from '@workspace/api-client-react';
+
+const contactSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  phone: z.string().min(10, "Valid phone number required"),
+  email: z.string().email("Valid email required"),
+  service: z.string().min(1, "Please select a service"),
+  message: z.string().min(10, "Message must be at least 10 characters")
+});
+
+type ContactFormValues = z.infer<typeof contactSchema>;
 
 export const ContactSection: React.FC = () => {
+  const [isSuccess, setIsSuccess] = useState(false);
+  const submitContact = useSubmitContact();
+
+  const { register, control, handleSubmit, formState: { errors }, reset } = useForm<ContactFormValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      service: ""
+    }
+  });
+
+  const onSubmit = (data: ContactFormValues) => {
+    submitContact.mutate({ data }, {
+      onSuccess: () => {
+        setIsSuccess(true);
+        reset();
+        setTimeout(() => setIsSuccess(false), 5000);
+      }
+    });
+  };
+
   return (
-    <section id="contact" className="py-24 bg-card border-t border-border/50">
-      <div className="container mx-auto px-4 md:px-8">
+    <section id="contact" className="py-24 bg-card border-t border-border/50 relative overflow-hidden">
+      <div className="container mx-auto px-4 md:px-8 relative z-10">
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           
@@ -20,76 +57,172 @@ export const ContactSection: React.FC = () => {
               Let's Discuss <br /> Your Space
             </h2>
             <div className="w-20 h-1 bg-primary mb-8" />
-            <p className="font-sans text-foreground/70 font-light text-lg mb-10">
-              Visit our Amroha studio or reach out to us via phone or email. We look forward to crafting something extraordinary together.
+            <p className="font-sans text-foreground/70 font-light text-lg mb-10 leading-relaxed">
+              Ready to transform your space? Reach out to us for a consultation. Our design experts will get back to you within 24 hours to discuss your vision.
             </p>
 
-            <div className="flex flex-col gap-6 mb-12">
+            <div className="flex flex-col gap-8 mb-12">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-none border border-primary/20 bg-primary/5 flex items-center justify-center flex-shrink-0">
                   <MapPin className="text-primary w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-foreground mb-1">Studio Location</h4>
-                  <p className="font-sans text-foreground/60 text-sm">Amroha, Uttar Pradesh, India</p>
+                  <h4 className="font-serif font-bold text-foreground mb-1 text-lg">Studio Location</h4>
+                  <p className="font-sans text-foreground/60">Amroha, Uttar Pradesh, India</p>
                 </div>
               </div>
               
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-none border border-primary/20 bg-primary/5 flex items-center justify-center flex-shrink-0">
                   <Phone className="text-primary w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-foreground mb-1">Call Us</h4>
-                  <p className="font-sans text-foreground/60 text-sm">
+                  <h4 className="font-serif font-bold text-foreground mb-1 text-lg">Call Us</h4>
+                  <p className="font-sans text-foreground/60">
                     <a href="tel:+919876543210" className="hover:text-primary transition-colors">+91 98765 43210</a>
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-none border border-primary/20 bg-primary/5 flex items-center justify-center flex-shrink-0">
                   <Mail className="text-primary w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-foreground mb-1">Email</h4>
-                  <p className="font-sans text-foreground/60 text-sm">
+                  <h4 className="font-serif font-bold text-foreground mb-1 text-lg">Email</h4>
+                  <p className="font-sans text-foreground/60">
                     <a href="mailto:info@mhinteriordesign.com" className="hover:text-primary transition-colors">info@mhinteriordesign.com</a>
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-none border border-primary/20 bg-primary/5 flex items-center justify-center flex-shrink-0">
                   <Clock className="text-primary w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-foreground mb-1">Working Hours</h4>
-                  <p className="font-sans text-foreground/60 text-sm">Mon–Sat: 10:00 AM – 7:00 PM</p>
+                  <h4 className="font-serif font-bold text-foreground mb-1 text-lg">Working Hours</h4>
+                  <p className="font-sans text-foreground/60">Mon–Sat: 10:00 AM – 7:00 PM</p>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Map Embed */}
+          {/* Contact Form */}
           <motion.div
-            className="h-[400px] lg:h-auto min-h-[400px] w-full border border-border/50 bg-background relative overflow-hidden"
+            className="bg-background/80 backdrop-blur-md border border-border/50 p-8 relative overflow-hidden"
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            {/* Using an iframe to embed Amroha Map */}
-            <iframe 
-              src="https://maps.google.com/maps?q=Amroha,Uttar%20Pradesh,India&t=m&z=13&output=embed&iwloc=near" 
-              width="100%" 
-              height="100%" 
-              style={{ border: 0, filter: 'grayscale(1) invert(1) contrast(0.8)' }} 
-              allowFullScreen={true} 
-              loading="lazy" 
-              referrerPolicy="no-referrer-when-downgrade"
-              title="MH Interior Design Location Map"
-            />
-            {/* The filter above makes the Google map dark to match the theme */}
+            <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
+            
+            <AnimatePresence mode="wait">
+              {isSuccess ? (
+                <motion.div
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="flex flex-col items-center justify-center h-full min-h-[400px] text-center"
+                >
+                  <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-6">
+                    <CheckCircle2 className="w-10 h-10 text-green-500" />
+                  </div>
+                  <h3 className="font-serif text-2xl font-bold mb-4 text-foreground">Message Sent Successfully!</h3>
+                  <p className="text-foreground/70 mb-8 max-w-md">
+                    Thank you for reaching out to MH Interior Design. One of our design experts will contact you shortly.
+                  </p>
+                  <Button variant="outline" onClick={() => setIsSuccess(false)} className="border-primary/50 text-primary">
+                    Send Another Message
+                  </Button>
+                </motion.div>
+              ) : (
+                <motion.form 
+                  key="form"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onSubmit={handleSubmit(onSubmit)} 
+                  className="space-y-6"
+                >
+                  <h3 className="font-serif text-2xl font-bold mb-6">Send us a message</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Input 
+                        placeholder="Your Name *" 
+                        {...register("name")} 
+                        className="bg-card border-border/50 focus-visible:ring-primary h-12"
+                      />
+                      {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Input 
+                        placeholder="Phone Number *" 
+                        {...register("phone")} 
+                        className="bg-card border-border/50 focus-visible:ring-primary h-12"
+                      />
+                      {errors.phone && <p className="text-destructive text-xs">{errors.phone.message}</p>}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Input 
+                        placeholder="Email Address *" 
+                        type="email"
+                        {...register("email")} 
+                        className="bg-card border-border/50 focus-visible:ring-primary h-12"
+                      />
+                      {errors.email && <p className="text-destructive text-xs">{errors.email.message}</p>}
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Controller
+                        name="service"
+                        control={control}
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <SelectTrigger className="bg-card border-border/50 focus-visible:ring-primary h-12">
+                              <SelectValue placeholder="Interested Service *" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Full Home Interior">Full Home Interior</SelectItem>
+                              <SelectItem value="Modular Kitchen">Modular Kitchen</SelectItem>
+                              <SelectItem value="Office / Commercial">Office / Commercial</SelectItem>
+                              <SelectItem value="False Ceiling & Lighting">False Ceiling & Lighting</SelectItem>
+                              <SelectItem value="Custom Furniture">Custom Furniture</SelectItem>
+                              <SelectItem value="Other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                      {errors.service && <p className="text-destructive text-xs">{errors.service.message}</p>}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Textarea 
+                      placeholder="Tell us about your project... *" 
+                      {...register("message")} 
+                      className="min-h-[150px] bg-card border-border/50 focus-visible:ring-primary resize-none"
+                    />
+                    {errors.message && <p className="text-destructive text-xs">{errors.message.message}</p>}
+                  </div>
+
+                  <Button 
+                    type="submit" 
+                    className="w-full h-14 text-lg font-medium tracking-wide flex items-center justify-center gap-2 group"
+                    disabled={submitContact.isPending}
+                  >
+                    {submitContact.isPending ? "Sending..." : "Send Message"}
+                    {!submitContact.isPending && <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
+                  </Button>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </motion.div>
 
         </div>
@@ -104,7 +237,7 @@ export const ContactSection: React.FC = () => {
         aria-label="Chat on WhatsApp"
         data-testid="whatsapp-button"
       >
-        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="css-i6dzq1"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
       </a>
     </section>
   );

@@ -30,3 +30,10 @@ externalPort = 80
 [[ports]]
 localPort = 21732
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+RESEND_API_KEY = "re_NB2Lsnnw_JESprtEeJonDgJXEZNPTkNss"
+ADMIN_PASSWORD = "mhinterior2025"
+JWT_SECRET = "mh-interior-jwt-secret-2025"
