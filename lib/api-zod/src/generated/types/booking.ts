@@ -5,6 +5,7 @@
  * MH Interior Design API
  * OpenAPI spec version: 0.1.0
  */
+import type { BookingStatus } from './bookingStatus';
 
 export interface Booking {
   id: number;
@@ -18,5 +19,6 @@ export interface Booking {
   projectLocation: string;
   /** @nullable */
   message?: string | null;
+  status: BookingStatus;
   createdAt: string;
 }

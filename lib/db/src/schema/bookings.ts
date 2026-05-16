@@ -13,6 +13,7 @@ export const bookingsTable = pgTable("bookings", {
   budgetRange: text("budget_range").notNull(),
   projectLocation: text("project_location").notNull(),
   message: text("message"),
+  status: text("status").notNull().default("pending"), // pending | confirmed | completed | rejected
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -13,9 +13,7 @@ export interface BookingInput {
   phone: string;
   email: string;
   service: string;
-  /** Date in YYYY-MM-DD format */
   preferredDate: string;
-  /** Time slot (e.g. "10:00") */
   timeSlot: string;
   budgetRange: string;
   projectLocation: string;

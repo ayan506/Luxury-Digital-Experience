@@ -7,9 +7,7 @@
  */
 
 export interface TimeSlot {
-  /** Time in HH:MM format (e.g. "10:00") */
   time: string;
-  /** Human-readable label (e.g. "10:00 AM") */
   label?: string;
   available: boolean;
 }

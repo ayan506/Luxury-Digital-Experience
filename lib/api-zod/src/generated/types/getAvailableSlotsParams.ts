@@ -7,8 +7,5 @@
  */
 
 export type GetAvailableSlotsParams = {
-/**
- * Date in YYYY-MM-DD format
- */
 date: string;
 };

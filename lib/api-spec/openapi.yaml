@@ -12,6 +12,12 @@ tags:
     description: Health operations
   - name: bookings
     description: Consultation booking operations
+  - name: reviews
+    description: Review moderation operations
+  - name: contacts
+    description: Contact form operations
+  - name: admin
+    description: Admin authentication
   - name: chat
     description: AI chat assistant operations
 paths:
@@ -20,7 +26,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -29,6 +34,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  # ── Bookings ────────────────────────────────────────────────────────────────
   /bookings/slots:
     get:
       operationId: getAvailableSlots
@@ -40,7 +46,6 @@ paths:
           required: true
           schema:
             type: string
-          description: Date in YYYY-MM-DD format
       responses:
         "200":
           description: List of available time slots
@@ -52,6 +57,31 @@ paths:
                   $ref: "#/components/schemas/TimeSlot"
 
   /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List all bookings (admin)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, confirmed, completed, rejected]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
     post:
       operationId: createBooking
       tags: [bookings]
@@ -76,6 +106,312 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /bookings/{id}/status:
+    patch:
+      operationId: updateBookingStatus
+      tags: [bookings]
+      summary: Update booking status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookingStatusBody"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/action/{token}:
+    get:
+      operationId: performBookingAction
+      tags: [bookings]
+      summary: Perform a booking action via email token
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Action performed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+        "400":
+          description: Invalid or expired token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Reviews ─────────────────────────────────────────────────────────────────
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews (admin — all statuses)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: submitReview
+      tags: [reviews]
+      summary: Submit a new review (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review submitted, pending moderation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/approved:
+    get:
+      operationId: listApprovedReviews
+      tags: [reviews]
+      summary: List approved reviews (public)
+      responses:
+        "200":
+          description: Approved reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  /reviews/{id}/status:
+    patch:
+      operationId: updateReviewStatus
+      tags: [reviews]
+      summary: Approve or reject a review (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReviewStatusBody"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        "404":
+          description: Review not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /reviews/{id}/pin:
+    patch:
+      operationId: toggleReviewPin
+      tags: [reviews]
+      summary: Pin or unpin a review (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToggleReviewPinBody"
+      responses:
+        "200":
+          description: Pin toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{id}:
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Contacts ─────────────────────────────────────────────────────────────────
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List contact submissions (admin)
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: replied
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of contact messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: submitContact
+      tags: [contacts]
+      summary: Submit a contact form (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInput"
+      responses:
+        "201":
+          description: Contact submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}/replied:
+    patch:
+      operationId: markContactReplied
+      tags: [contacts]
+      summary: Mark a contact as replied (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as replied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Delete a contact message (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Admin Auth ───────────────────────────────────────────────────────────────
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "401":
+          description: Invalid password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/verify:
+    get:
+      operationId: adminVerify
+      tags: [admin]
+      summary: Verify admin token
+      responses:
+        "200":
+          description: Token valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminVerifyResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Chat ─────────────────────────────────────────────────────────────────────
   /chat:
     post:
       operationId: sendChatMessage
@@ -102,8 +438,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     TimeSlot:
       type: object
@@ -111,24 +446,14 @@ components:
       properties:
         time:
           type: string
-          description: Time in HH:MM format (e.g. "10:00")
         label:
           type: string
-          description: Human-readable label (e.g. "10:00 AM")
         available:
           type: boolean
 
     BookingInput:
       type: object
-      required:
-        - fullName
-        - phone
-        - email
-        - service
-        - preferredDate
-        - timeSlot
-        - budgetRange
-        - projectLocation
+      required: [fullName, phone, email, service, preferredDate, timeSlot, budgetRange, projectLocation]
       properties:
         fullName:
           type: string
@@ -143,10 +468,8 @@ components:
           type: string
         preferredDate:
           type: string
-          description: Date in YYYY-MM-DD format
         timeSlot:
           type: string
-          description: Time slot (e.g. "10:00")
         budgetRange:
           type: string
         projectLocation:
@@ -156,17 +479,7 @@ components:
 
     Booking:
       type: object
-      required:
-        - id
-        - fullName
-        - phone
-        - email
-        - service
-        - preferredDate
-        - timeSlot
-        - budgetRange
-        - projectLocation
-        - createdAt
+      required: [id, fullName, phone, email, service, preferredDate, timeSlot, budgetRange, projectLocation, status, createdAt]
       properties:
         id:
           type: integer
@@ -188,8 +501,146 @@ components:
           type: string
         message:
           type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, confirmed, completed, rejected]
         createdAt:
           type: string
+
+    UpdateBookingStatusBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, completed, rejected]
+
+    ActionResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [name, rating, message]
+      properties:
+        name:
+          type: string
+          minLength: 2
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        message:
+          type: string
+          minLength: 10
+        photoUrl:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+
+    Review:
+      type: object
+      required: [id, name, rating, message, status, isPinned, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rating:
+          type: integer
+        message:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        isPinned:
+          type: boolean
+        createdAt:
+          type: string
+
+    UpdateReviewStatusBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+
+    ToggleReviewPinBody:
+      type: object
+      required: [isPinned]
+      properties:
+        isPinned:
+          type: boolean
+
+    ContactInput:
+      type: object
+      required: [name, phone, email, service, message]
+      properties:
+        name:
+          type: string
+          minLength: 2
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+        service:
+          type: string
+        message:
+          type: string
+          minLength: 5
+
+    Contact:
+      type: object
+      required: [id, name, phone, email, service, message, isReplied, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        service:
+          type: string
+        message:
+          type: string
+        isReplied:
+          type: boolean
+        createdAt:
+          type: string
+
+    AdminLoginBody:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+
+    AdminLoginResponse:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+
+    AdminVerifyResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
 
     ChatMessageInput:
       type: object

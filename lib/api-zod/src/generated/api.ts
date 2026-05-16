@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -21,15 +20,40 @@ export const HealthCheckResponse = zod.object({
  * @summary Get available time slots for a date
  */
 export const GetAvailableSlotsQueryParams = zod.object({
-  "date": zod.coerce.string().describe('Date in YYYY-MM-DD format')
+  "date": zod.coerce.string()
 })
 
 export const GetAvailableSlotsResponseItem = zod.object({
-  "time": zod.string().describe('Time in HH:MM format (e.g. \"10:00\")'),
-  "label": zod.string().optional().describe('Human-readable label (e.g. \"10:00 AM\")'),
+  "time": zod.string(),
+  "label": zod.string().optional(),
   "available": zod.boolean()
 })
 export const GetAvailableSlotsResponse = zod.array(GetAvailableSlotsResponseItem)
+
+
+/**
+ * @summary List all bookings (admin)
+ */
+export const ListBookingsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'confirmed', 'completed', 'rejected']).optional(),
+  "search": zod.coerce.string().optional()
+})
+
+export const ListBookingsResponseItem = zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "service": zod.string(),
+  "preferredDate": zod.string(),
+  "timeSlot": zod.string(),
+  "budgetRange": zod.string(),
+  "projectLocation": zod.string(),
+  "message": zod.string().nullish(),
+  "status": zod.enum(['pending', 'confirmed', 'completed', 'rejected']),
+  "createdAt": zod.string()
+})
+export const ListBookingsResponse = zod.array(ListBookingsResponseItem)
 
 
 /**
@@ -46,11 +70,251 @@ export const CreateBookingBody = zod.object({
   "phone": zod.string().min(createBookingBodyPhoneMin),
   "email": zod.string().email(),
   "service": zod.string(),
-  "preferredDate": zod.string().describe('Date in YYYY-MM-DD format'),
-  "timeSlot": zod.string().describe('Time slot (e.g. \"10:00\")'),
+  "preferredDate": zod.string(),
+  "timeSlot": zod.string(),
   "budgetRange": zod.string(),
   "projectLocation": zod.string(),
   "message": zod.string().nullish()
+})
+
+
+/**
+ * @summary Update booking status (admin)
+ */
+export const UpdateBookingStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateBookingStatusBody = zod.object({
+  "status": zod.enum(['pending', 'confirmed', 'completed', 'rejected'])
+})
+
+export const UpdateBookingStatusResponse = zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "service": zod.string(),
+  "preferredDate": zod.string(),
+  "timeSlot": zod.string(),
+  "budgetRange": zod.string(),
+  "projectLocation": zod.string(),
+  "message": zod.string().nullish(),
+  "status": zod.enum(['pending', 'confirmed', 'completed', 'rejected']),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Perform a booking action via email token
+ */
+export const PerformBookingActionParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const PerformBookingActionResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List reviews (admin — all statuses)
+ */
+export const ListReviewsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected']).optional()
+})
+
+export const ListReviewsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "rating": zod.number(),
+  "message": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "isPinned": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListReviewsResponse = zod.array(ListReviewsResponseItem)
+
+
+/**
+ * @summary Submit a new review (public)
+ */
+export const submitReviewBodyNameMin = 2;
+
+export const submitReviewBodyRatingMax = 5;
+
+export const submitReviewBodyMessageMin = 10;
+
+
+
+export const SubmitReviewBody = zod.object({
+  "name": zod.string().min(submitReviewBodyNameMin),
+  "rating": zod.number().min(1).max(submitReviewBodyRatingMax),
+  "message": zod.string().min(submitReviewBodyMessageMin),
+  "photoUrl": zod.string().nullish(),
+  "city": zod.string().nullish()
+})
+
+
+/**
+ * @summary List approved reviews (public)
+ */
+export const ListApprovedReviewsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "rating": zod.number(),
+  "message": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "isPinned": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListApprovedReviewsResponse = zod.array(ListApprovedReviewsResponseItem)
+
+
+/**
+ * @summary Approve or reject a review (admin)
+ */
+export const UpdateReviewStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateReviewStatusBody = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected'])
+})
+
+export const UpdateReviewStatusResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "rating": zod.number(),
+  "message": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "isPinned": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Pin or unpin a review (admin)
+ */
+export const ToggleReviewPinParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ToggleReviewPinBody = zod.object({
+  "isPinned": zod.boolean()
+})
+
+export const ToggleReviewPinResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "rating": zod.number(),
+  "message": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "isPinned": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a review (admin)
+ */
+export const DeleteReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List contact submissions (admin)
+ */
+export const ListContactsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "replied": zod.coerce.boolean().optional()
+})
+
+export const ListContactsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "service": zod.string(),
+  "message": zod.string(),
+  "isReplied": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListContactsResponse = zod.array(ListContactsResponseItem)
+
+
+/**
+ * @summary Submit a contact form (public)
+ */
+export const submitContactBodyNameMin = 2;
+
+export const submitContactBodyMessageMin = 5;
+
+
+
+export const SubmitContactBody = zod.object({
+  "name": zod.string().min(submitContactBodyNameMin),
+  "phone": zod.string(),
+  "email": zod.string().email(),
+  "service": zod.string(),
+  "message": zod.string().min(submitContactBodyMessageMin)
+})
+
+
+/**
+ * @summary Mark a contact as replied (admin)
+ */
+export const MarkContactRepliedParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const MarkContactRepliedResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "service": zod.string(),
+  "message": zod.string(),
+  "isReplied": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a contact message (admin)
+ */
+export const DeleteContactParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Admin login
+ */
+export const AdminLoginBody = zod.object({
+  "password": zod.string()
+})
+
+export const AdminLoginResponse = zod.object({
+  "token": zod.string()
+})
+
+
+/**
+ * @summary Verify admin token
+ */
+export const AdminVerifyResponse = zod.object({
+  "ok": zod.boolean()
 })
 
 

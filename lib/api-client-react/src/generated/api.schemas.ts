@@ -10,9 +10,7 @@ export interface HealthStatus {
 }
 
 export interface TimeSlot {
-  /** Time in HH:MM format (e.g. "10:00") */
   time: string;
-  /** Human-readable label (e.g. "10:00 AM") */
   label?: string;
   available: boolean;
 }
@@ -24,15 +22,23 @@ export interface BookingInput {
   phone: string;
   email: string;
   service: string;
-  /** Date in YYYY-MM-DD format */
   preferredDate: string;
-  /** Time slot (e.g. "10:00") */
   timeSlot: string;
   budgetRange: string;
   projectLocation: string;
   /** @nullable */
   message?: string | null;
 }
+
+export type BookingStatus = typeof BookingStatus[keyof typeof BookingStatus];
+
+
+export const BookingStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  rejected: 'rejected',
+} as const;
 
 export interface Booking {
   id: number;
@@ -46,7 +52,116 @@ export interface Booking {
   projectLocation: string;
   /** @nullable */
   message?: string | null;
+  status: BookingStatus;
   createdAt: string;
+}
+
+export type UpdateBookingStatusBodyStatus = typeof UpdateBookingStatusBodyStatus[keyof typeof UpdateBookingStatusBodyStatus];
+
+
+export const UpdateBookingStatusBodyStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  rejected: 'rejected',
+} as const;
+
+export interface UpdateBookingStatusBody {
+  status: UpdateBookingStatusBodyStatus;
+}
+
+export interface ActionResult {
+  success: boolean;
+  message: string;
+}
+
+export interface ReviewInput {
+  /** @minLength 2 */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /** @minLength 10 */
+  message: string;
+  /** @nullable */
+  photoUrl?: string | null;
+  /** @nullable */
+  city?: string | null;
+}
+
+export type ReviewStatus = typeof ReviewStatus[keyof typeof ReviewStatus];
+
+
+export const ReviewStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface Review {
+  id: number;
+  name: string;
+  rating: number;
+  message: string;
+  /** @nullable */
+  photoUrl?: string | null;
+  /** @nullable */
+  city?: string | null;
+  status: ReviewStatus;
+  isPinned: boolean;
+  createdAt: string;
+}
+
+export type UpdateReviewStatusBodyStatus = typeof UpdateReviewStatusBodyStatus[keyof typeof UpdateReviewStatusBodyStatus];
+
+
+export const UpdateReviewStatusBodyStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface UpdateReviewStatusBody {
+  status: UpdateReviewStatusBodyStatus;
+}
+
+export interface ToggleReviewPinBody {
+  isPinned: boolean;
+}
+
+export interface ContactInput {
+  /** @minLength 2 */
+  name: string;
+  phone: string;
+  email: string;
+  service: string;
+  /** @minLength 5 */
+  message: string;
+}
+
+export interface Contact {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  service: string;
+  message: string;
+  isReplied: boolean;
+  createdAt: string;
+}
+
+export interface AdminLoginBody {
+  password: string;
+}
+
+export interface AdminLoginResponse {
+  token: string;
+}
+
+export interface AdminVerifyResponse {
+  ok: boolean;
 }
 
 export type ChatHistoryItemRole = typeof ChatHistoryItemRole[keyof typeof ChatHistoryItemRole];
@@ -77,9 +192,39 @@ export interface ErrorResponse {
 }
 
 export type GetAvailableSlotsParams = {
-/**
- * Date in YYYY-MM-DD format
- */
 date: string;
+};
+
+export type ListBookingsParams = {
+status?: ListBookingsStatus;
+search?: string;
+};
+
+export type ListBookingsStatus = typeof ListBookingsStatus[keyof typeof ListBookingsStatus];
+
+
+export const ListBookingsStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  rejected: 'rejected',
+} as const;
+
+export type ListReviewsParams = {
+status?: ListReviewsStatus;
+};
+
+export type ListReviewsStatus = typeof ListReviewsStatus[keyof typeof ListReviewsStatus];
+
+
+export const ListReviewsStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export type ListContactsParams = {
+search?: string;
+replied?: boolean;
 };
 
